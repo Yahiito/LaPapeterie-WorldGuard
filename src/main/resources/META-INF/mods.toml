@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/Yahiito/LaPapeterie-WorldGuard/issues"
+
+[[mods]]
+modId="lapapeterie_worldguard"
+version="${mod_version}"
+displayName="La Papeterie - WorldGuard"
+authors="Yahiito"
+credits="Adapté du plugin WorldGuard (https://enginehub.org/worldguard) : merci à EngineHub et aux contributeurs de WorldGuard. Mod non affilié à EngineHub."
+# Mod 100 % serveur : les clients n'ont pas besoin de l'installer.
+displayTest="IGNORE_ALL_VERSION"
+description='''Les régions protégées de WorldGuard pour Forge : sélection à la hache en bois, /rg define, membres et propriétaires, flags (build, pvp, tnt, entry, greeting...), et des règles par mod qui marchent avec tous les mods installés (ex. : mts:grief deny = les véhicules d'Immersive Vehicles ne cassent plus de blocs dans la zone).'''
+
+[[dependencies.lapapeterie_worldguard]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.lapapeterie_worldguard]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+# Optionnel : si La Papeterie - EssentialsX est installé, ses rôles et permissions sont utilisés.
+[[dependencies.lapapeterie_worldguard]]
+modId="lapapeterie_essentials"
+mandatory=false
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="SERVER"

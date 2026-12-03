@@ -1,0 +1,256 @@
+<div align="center">
+
+# 🛡️ La Papeterie - WorldGuard
+
+**Les régions protégées de WorldGuard, réécrites pour Forge, et compatibles avec tous les mods : dans une zone, chaque mod installé a ses propres règles. Exemple : les véhicules d'Immersive Vehicles peuvent toujours être détruits, mais ne cassent plus aucun bloc.**
+
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
+![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Java](https://img.shields.io/badge/Java-17-007396)
+![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
+![Côté](https://img.shields.io/badge/c%C3%B4t%C3%A9-serveur-555555)
+
+</div>
+
+---
+
+## Sommaire
+
+- [Fonctionnalités](#-fonctionnalités)
+- [Installation](#-installation)
+- [Prise en main](#-prise-en-main)
+- [Règles par mod](#-règles-par-mod)
+- [Flags](#-flags)
+- [Commandes](#-commandes)
+- [Permissions](#-permissions)
+- [Configuration](#%EF%B8%8F-configuration)
+- [Fonctionnement technique](#-fonctionnement-technique)
+- [Compiler le mod](#%EF%B8%8F-compiler-le-mod)
+- [Mods de la suite « La Papeterie »](#-mods-de-la-suite--la-papeterie-)
+- [Crédits](#-crédits)
+
+## ✨ Fonctionnalités
+
+### 🗺️ Régions comme dans WorldGuard
+- **Sélection à la baguette** (hache en bois) : clic gauche = point 1, clic droit = point 2. Le **contour s'affiche en particules** tant que vous tenez la baguette.
+- `/rg define spawn` crée la région ; vous en êtes **propriétaire**. Sans réglage, **seuls les membres peuvent construire** dedans.
+- **Propriétaires et membres** : des joueurs, ou des **rôles** de [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) (`r:moderateur`).
+- **Priorités** pour les régions imbriquées (un magasin dans une ville...), et une **région globale** `__global__` par dimension.
+- **Flags** WorldGuard : `build`, `pvp`, `tnt`, `creeper-explosion`, `mob-spawning`, `fire-spread`, `entry`, `exit`, `greeting`, `farewell`, `chest-access`, `blocked-cmds`... (voir [la liste](#-flags)).
+- **Groupes** sur chaque flag, comme WorldGuard : `/rg flag spawn build -g nonmembers deny`.
+
+### 🧩 Compatible avec tous les mods
+- Chaque mod installé reçoit des **règles à son nom** : `<modid>:break`, `<modid>:place`, `<modid>:interact`, `<modid>:use`, `<modid>:attack`, `<modid>:entity-interact`, `<modid>:spawn`, `<modid>:grief`, `<modid>:damage`. `*:<action>` vise **tous les mods** d'un coup.
+- **Aucun code spécifique à un mod** : le mod retrouve tout seul quel mod casse ou pose un bloc, même quand ce mod ne passe par aucun événement Forge (véhicules, machines, foreuses, explosions...). Voir le [fonctionnement technique](#-fonctionnement-technique).
+- `/rg mods` liste les mods installés, et l'autocomplétion de `/rg flag` propose leurs règles.
+
+### 🖥️ 100 % serveur
+Aucun bloc, objet ni paquet réseau ajouté : les joueurs n'ont rien à installer.
+
+## 📦 Installation
+
+1. Installer **Minecraft Forge 1.20.1** (47.x).
+2. Placer `lapapeterie_worldguard-1.0.0.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
+3. Optionnel : installer [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) pour gérer les permissions par rôles.
+
+## 🎮 Prise en main
+
+```text
+/rg wand                         → la baguette (hache en bois)
+clic gauche sur un bloc          → point 1
+clic droit sur un autre bloc     → point 2
+/rg sel vert                     → (optionnel) toute la hauteur du monde
+/rg define ville                 → crée la région « ville »
+/rg addmember ville Bready r:maire
+/rg flag ville pvp deny
+/rg flag ville greeting &aBienvenue en ville !
+/rg info ville
+```
+
+> ⚠️ Par défaut, **les opérateurs ne contournent pas les protections**, pour qu'on voie la région fonctionner. Pour construire partout, devenir propriétaire ou membre de la région, ou taper `/rg bypass` (réglable dans la configuration).
+
+## 🚗 Règles par mod
+
+Une règle se pose comme un flag : `/rg flag <région> <modid>:<action> allow|deny`.
+
+| Action | Ce qu'elle contrôle | Par défaut |
+|---|---|---|
+| `break` | Casser les blocs de ce mod | membres seulement |
+| `place` | Poser les blocs de ce mod | membres seulement |
+| `interact` | Clic droit sur les blocs de ce mod | membres seulement |
+| `use` | Utiliser les objets de ce mod (clic droit) | autorisé |
+| `attack` | Frapper / casser les entités de ce mod (véhicules...) | autorisé |
+| `entity-interact` | Clic droit ou monter sur les entités de ce mod | autorisé |
+| `spawn` | Apparition des entités de ce mod (y compris posées par un joueur) | autorisé |
+| `grief` | **Blocs modifiés par le mod lui-même** : entités, machines, véhicules, explosions, fluides | autorisé |
+| `damage` | Les entités de ce mod prennent des dégâts d'explosion | autorisé |
+
+### Exemple : Immersive Vehicles (`mts`)
+
+```text
+/rg flag ville mts:grief deny
+```
+Dans la ville, un véhicule qui percute des feuilles ou des vitres, ou qui **explose**, **ne casse plus aucun bloc**, mais il est **quand même détruit**. Les joueurs peuvent toujours conduire, monter dedans et réparer.
+
+D'autres exemples :
+
+```text
+/rg flag ville mts:attack -g nonmembers deny   → seuls les habitants peuvent casser les véhicules garés
+/rg flag ville mts:spawn -g nonmembers deny    → seuls les habitants peuvent poser des véhicules
+/rg flag spawn *:grief deny                    → aucun mod ne modifie de blocs au spawn (machines, foreuses...)
+/rg flag mine create:break allow               → tout le monde peut casser les blocs de Create dans la mine
+/rg flag spawn deny-spawn mts:*,minecraft:zombie
+```
+
+L'ordre de recherche est `<modid>:<action>`, puis `*:<action>`, puis les flags classiques (`block-break`, `build`...). Une règle de mod précise l'emporte donc toujours.
+
+## 🚩 Flags
+
+`/rg flag <région> <flag> [-g <groupe>] [valeur]` : sans valeur, le flag est retiré.
+Groupes : `all` (défaut), `members`, `owners`, `nonmembers`, `nonowners`.
+
+| Flag | Type | Rôle |
+|---|---|---|
+| `build` | allow/deny | Construire en général. Non défini = membres seulement. |
+| `block-break` / `block-place` | allow/deny | Casser / poser des blocs. |
+| `interact` | allow/deny | Clic droit sur les blocs. |
+| `use` | allow/deny | Portes, boutons, leviers, blocs sans inventaire. |
+| `chest-access` | allow/deny | Tous les blocs avec inventaire (vanilla et mods). |
+| `lighter` | allow/deny | Allumer du feu. |
+| `damage-animals` | allow/deny | Frapper les animaux. |
+| `vehicle-destroy` | allow/deny | Casser bateaux et wagonnets. |
+| `ride` | allow/deny | Monter sur une monture ou un véhicule vanilla. |
+| `pvp` | allow/deny | Combat entre joueurs. |
+| `mob-damage` | allow/deny | Les monstres blessent les joueurs. |
+| `fall-damage` | allow/deny | Dégâts de chute. |
+| `invincible` | allow/deny | `allow` = aucun dégât. |
+| `mob-spawning` | allow/deny | Apparition naturelle des créatures et cages. |
+| `tnt` / `creeper-explosion` / `other-explosion` | allow/deny | Les explosions cassent les blocs. |
+| `mob-grief` / `enderman-grief` | allow/deny | Créatures qui modifient les blocs. |
+| `fire-spread` / `lava-fire` | allow/deny | Propagation du feu. |
+| `lava-flow` / `water-flow` | allow/deny | Écoulement des fluides. |
+| `leaf-decay` | allow/deny | Disparition des feuilles. |
+| `item-drop` / `item-pickup` | allow/deny | Jeter / ramasser des objets. |
+| `exp-drops` | allow/deny | Expérience lâchée. |
+| `sleep` | allow/deny | Dormir. |
+| `enderpearl` / `chorus-fruit-teleport` | allow/deny | Téléportation par perle / chorus. |
+| `potion-splash` | allow/deny | Potions jetables. |
+| `send-chat` | allow/deny | Parler dans le chat. |
+| `entry` / `exit` | allow/deny | Entrer / sortir de la région (un joueur en véhicule est descendu à la frontière). |
+| `greeting` / `farewell` | texte | Message à l'entrée / à la sortie (codes couleur `&`). |
+| `blocked-cmds` / `allowed-cmds` | liste | Commandes interdites / seules autorisées (`/home,/tpa`). |
+| `deny-spawn` | liste | Entités interdites (`minecraft:zombie`, `mts:*`). |
+
+**Comment un flag est décidé** (comme WorldGuard) : on prend les régions de plus haute priorité qui définissent le flag pour votre groupe ; parmi elles, `deny` l'emporte sur `allow`. Si aucune ne le définit, on descend en priorité, puis la région globale `__global__`.
+
+## 💬 Commandes
+
+Alias : `/rg`, `/region`, `/regions`.
+
+| Commande | Description |
+|---|---|
+| `/rg wand` | Donne la baguette de sélection. |
+| `/rg pos1` · `/rg pos2` | Point 1 / 2 à vos pieds. |
+| `/rg sel vert` · `/rg sel clear` | Étend la sélection à toute la hauteur / l'efface. |
+| `/rg define <id>` | Crée une région à partir de la sélection. |
+| `/rg redefine <id>` | Redimensionne une région. |
+| `/rg remove <id>` | Supprime une région (`__global__` : remise à zéro). |
+| `/rg select <id>` | Charge les limites d'une région dans votre sélection. |
+| `/rg list [page]` · `/rg info [id]` | Liste / détails (sans id : les régions où vous êtes). |
+| `/rg flag <id> <flag> [-g groupe] [valeur]` | Pose ou retire un flag. |
+| `/rg flags` · `/rg mods` | Tous les flags / les mods utilisables dans les règles. |
+| `/rg addmember` · `removemember` · `addowner` · `removeowner` `<id> <joueurs ou r:role>` | Gère les membres et propriétaires. |
+| `/rg priority <id> <n>` | Priorité (régions imbriquées). |
+| `/rg tp <id>` | Téléportation au centre de la région. |
+| `/rg bypass` | Active / désactive le contournement des protections. |
+| `/rg reload` | Recharge `regions.json`. |
+
+## 🔑 Permissions
+
+Avec **La Papeterie - EssentialsX**, ce sont ses rôles qui décident (`worldguard.*` pour tout donner). Sans lui, les **opérateurs (niveau 2+)** ont tout et les autres joueurs rien.
+
+| Permission | Pour |
+|---|---|
+| `worldguard.wand` | Baguette, `/rg pos1`, `pos2`, `sel` |
+| `worldguard.region.define` / `.redefine` / `.remove` | Créer / redimensionner / supprimer |
+| `worldguard.region.list` / `.info` / `.select` / `.teleport` | Consulter, sélectionner, se téléporter |
+| `worldguard.region.flag` | Poser des flags |
+| `worldguard.region.members` | Gérer membres et propriétaires |
+| `worldguard.region.priority` · `worldguard.region.reload` | Priorité, rechargement |
+| `worldguard.bypass` | Pouvoir utiliser `/rg bypass` |
+| `worldguard.region.<action>.own` | La même action, **uniquement sur ses propres régions** (ex. : `worldguard.region.flag.own`, `worldguard.region.members.own`) |
+
+Les commandes sans permission sont invisibles pour le joueur.
+
+## ⚙️ Configuration
+
+`config/lapapeterie_worldguard/config.toml` :
+
+| Option | Défaut | Description |
+|---|---|---|
+| `baguette` | `minecraft:wooden_axe` | Objet de sélection. |
+| `bypass_par_defaut` | `false` | Les joueurs avec `worldguard.bypass` contournent les protections dès la connexion. |
+| `operateurs_toutes_permissions` | `true` | Sans EssentialsX : les opérateurs ont toutes les permissions. |
+| `afficher_selection` | `true` | Contour de la sélection en particules. |
+| `intervalle_deplacement` | `4` | Ticks entre deux vérifications d'entrée / sortie. |
+| `attribution_mods` | `true` | Règles `<mod>:grief` pour les blocs modifiés sans joueur. |
+
+Les régions sont dans `<monde>/lapapeterie_worldguard/regions.json` (par dimension). Après une modification à la main : `/rg reload`.
+
+## 🔧 Fonctionnement technique
+
+- **Mod serveur uniquement** : aucun objet, bloc ni paquet réseau ; les clients vanilla ou moddés se connectent sans l'installer.
+- **Événements Forge** pour tout ce qui en a : casser, poser, clic droit, attaques, explosions, apparitions, montures, objets, chat, commandes...
+- **Mixins** pour ce qui n'en a pas :
+  - `Level.setBlock` et `Level.destroyBlock` sont vérifiés **avant** chaque modification côté serveur. `destroyBlock` est bloqué avant que les objets tombent, donc pas de duplication.
+  - **Attribution au mod** : on remonte la pile d'appels jusqu'à la première classe qui appartient à un mod. Chaque mod Forge est un module Java : module → fichier du mod → modid. Un véhicule d'Immersive Vehicles qui casse un bloc appelle Minecraft depuis ses propres classes, donc le mod sait que c'est `mts`. À défaut, on prend l'entité en train de « tiquer ».
+  - Pendant qu'un joueur clique ou mine, les modifications, même faites par le code d'un mod (marteau 3×3, seau, outil...), sont attribuées **à ce joueur** et suivent ses droits de construction.
+  - Un simple changement d'état (porte ouverte, four allumé, culture qui pousse) n'est pas une modification.
+  - Feu (`FireBlock.tick`), feuilles (`LeavesBlock.randomTick`) et fluides (`FlowingFluid.canSpreadTo`, y compris les fluides des mods via `<mod>:grief`).
+- **Performances** : rien n'est calculé dans une dimension sans région. Les régions sont indexées par tronçon (chunk), et la pile d'appels n'est lue que si le bloc modifié est dans une région protégée.
+- Inspiré de [WorldGuard](https://github.com/EngineHub/WorldGuard) (plugin Bukkit) ; code entièrement réécrit pour Forge. Voir les [crédits](#-crédits).
+
+## 🛠️ Compiler le mod
+
+Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
+
+```bash
+./gradlew build       # → build/libs/lapapeterie_worldguard-1.0.0.jar
+./gradlew runServer   # lancer un serveur de test
+```
+
+## 🧾 Mods de la suite « La Papeterie »
+
+| Mod | Auteur | Description |
+|---|---|---|
+| [La Papeterie - Économie](https://github.com/Yahiito/LaPapeterie-Economie) | Yahiito | Euros, comptes bancaires, cartes bancaires avec code, distributeurs. |
+| [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
+| [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
+| [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) | Yahiito | Commandes essentielles (téléportation, admin, chat, modération) avec rôles et permissions. |
+| [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
+| [La Papeterie - MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) | Bready | Téléphones fonctionnels : carte SIM, appels, messages, photos, store d'applications, MineChats. |
+| [La Papeterie - Electricity](https://github.com/Bready214/LaPapeterie-Electricity) | Bready | Électricité réaliste : volts, ampères, câbles, générateurs, batteries et machines. |
+| [La Papeterie - Casino](https://github.com/Bready214/LaPapeterie-Casino) | Bready | Jetons de casino et caisse de change pour MineVegas Casino. |
+| [La Papeterie - CinemaTV](https://github.com/Bready214/LaPapeterie-CinemaTV) | Bready | Écrans de cinéma et télévisions avec un OS intégré et un navigateur web. |
+| [La Papeterie - ColonyLife](https://github.com/Bready214/LaPapeterie-ColonyLife) | Bready | Citoyens MineColonies vivants : discussions par IA, mémoire, affinité. |
+| [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
+| [La Papeterie - ArchitectureCraft](https://github.com/Bready214/LaPapeterie-ArchitectureCraft) | Bready | Portage 1.20.1 d'ArchitectureCraft : toits, colonnes, arches, fenêtres, escaliers… |
+| [La Papeterie - MalisisDoors](https://github.com/Bready214/LaPapeterie-MalisisDoors) | Bready | Portage 1.20.1 de MalisisDoors : portes animées et coulissantes, rideaux, digicode… |
+| [La Papeterie - FlenixRoads](https://github.com/Bready214/LaPapeterie-FlenixRoads) | Bready | Portage 1.20.1 de FlenixRoads : routes à hauteur variable, peintures au sol, trottoirs. |
+| [La Papeterie - EarthHudFix](https://github.com/Bready214/LaPapeterie-EarthHudFix) | Bready | Masque les lignes de debug d'Earth Platform quand l'écran F3 est fermé. |
+
+## 🙏 Crédits
+
+Ce mod est une adaptation pour Forge du célèbre plugin **[WorldGuard](https://enginehub.org/worldguard)** (Bukkit / Spigot / Paper).
+Le principe des régions, des flags, des groupes et des priorités, ainsi que les noms des commandes, viennent de leur travail :
+
+- **[EngineHub](https://enginehub.org) et les [contributeurs de WorldGuard](https://github.com/EngineHub/WorldGuard/graphs/contributors)** (licence GPL-3.0) ;
+- ainsi que **WorldEdit**, dont vient la baguette de sélection.
+
+Merci à eux ! 💛
+
+*La Papeterie - WorldGuard n'est ni affilié à EngineHub ni soutenu par EngineHub. Le code a été entièrement réécrit pour Forge, sans réutiliser celui du plugin. Pour un problème avec ce mod, ouvrez une issue [ici](https://github.com/Yahiito/LaPapeterie-WorldGuard/issues), pas chez EngineHub.*
+
+## 📄 Licence
+
+© Yahiito — Tous droits réservés (code de ce mod). WorldGuard appartient à ses auteurs respectifs.
