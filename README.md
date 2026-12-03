@@ -22,13 +22,12 @@
 - [Prise en main](#-prise-en-main)
 - [Règles par mod](#-règles-par-mod)
 - [Flags](#-flags)
-- [Commandes](#-commandes)
 - [Permissions](#-permissions)
-- [Configuration](#%EF%B8%8F-configuration)
+- [Commandes et configuration](#-commandes-et-configuration)
 - [Fonctionnement technique](#-fonctionnement-technique)
-- [Compiler le mod](#%EF%B8%8F-compiler-le-mod)
-- [Mods de la suite « La Papeterie »](#-mods-de-la-suite--la-papeterie-)
-- [Crédits](#-crédits)
+- [Compiler depuis les sources](#-compiler-depuis-les-sources)
+- [La suite La Papeterie](#-la-suite-la-papeterie)
+- [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
 
@@ -146,7 +145,25 @@ Groupes : `all` (défaut), `members`, `owners`, `nonmembers`, `nonowners`.
 
 **Comment un flag est décidé** (comme WorldGuard) : on prend les régions de plus haute priorité qui définissent le flag pour votre groupe ; parmi elles, `deny` l'emporte sur `allow`. Si aucune ne le définit, on descend en priorité, puis la région globale `__global__`.
 
-## 💬 Commandes
+## 🔑 Permissions
+
+Avec **La Papeterie - EssentialsX**, ce sont ses rôles qui décident (`worldguard.*` pour tout donner). Sans lui, les **opérateurs (niveau 2+)** ont tout et les autres joueurs rien.
+
+| Permission | Pour |
+|---|---|
+| `worldguard.region.define` / `.redefine` / `.remove` | Créer / redimensionner / supprimer |
+| `worldguard.region.list` / `.info` / `.select` / `.teleport` | Consulter, sélectionner, se téléporter |
+| `worldguard.region.flag` | Poser des flags |
+| `worldguard.region.members` | Gérer membres et propriétaires |
+| `worldguard.region.priority` · `worldguard.region.reload` | Priorité, rechargement |
+| `worldguard.bypass` | Pouvoir utiliser `/rg bypass` |
+| `worldguard.region.<action>.own` | La même action, **uniquement sur ses propres régions** (ex. : `worldguard.region.flag.own`, `worldguard.region.members.own`) |
+
+Les commandes sans permission sont invisibles pour le joueur. Les commandes `//` de sélection dépendent des permissions de WorldEdit (`worldedit.wand`, `worldedit.selection.*` : opérateurs par défaut).
+
+## 💬 Commandes et configuration
+
+### Commandes
 
 Alias : `/rg`, `/region`, `/regions`.
 
@@ -166,23 +183,7 @@ Alias : `/rg`, `/region`, `/regions`.
 | `/rg bypass` | Active / désactive le contournement des protections. |
 | `/rg reload` | Recharge `regions.json`. |
 
-## 🔑 Permissions
-
-Avec **La Papeterie - EssentialsX**, ce sont ses rôles qui décident (`worldguard.*` pour tout donner). Sans lui, les **opérateurs (niveau 2+)** ont tout et les autres joueurs rien.
-
-| Permission | Pour |
-|---|---|
-| `worldguard.region.define` / `.redefine` / `.remove` | Créer / redimensionner / supprimer |
-| `worldguard.region.list` / `.info` / `.select` / `.teleport` | Consulter, sélectionner, se téléporter |
-| `worldguard.region.flag` | Poser des flags |
-| `worldguard.region.members` | Gérer membres et propriétaires |
-| `worldguard.region.priority` · `worldguard.region.reload` | Priorité, rechargement |
-| `worldguard.bypass` | Pouvoir utiliser `/rg bypass` |
-| `worldguard.region.<action>.own` | La même action, **uniquement sur ses propres régions** (ex. : `worldguard.region.flag.own`, `worldguard.region.members.own`) |
-
-Les commandes sans permission sont invisibles pour le joueur. Les commandes `//` de sélection dépendent des permissions de WorldEdit (`worldedit.wand`, `worldedit.selection.*` : opérateurs par défaut).
-
-## ⚙️ Configuration
+### Configuration
 
 `config/lapapeterie_worldguard/config.toml` :
 
@@ -207,9 +208,9 @@ Les régions sont dans `<monde>/lapapeterie_worldguard/regions.json` (par dimens
   - Un simple changement d'état (porte ouverte, four allumé, culture qui pousse) n'est pas une modification.
   - Feu (`FireBlock.tick`), feuilles (`LeavesBlock.randomTick`) et fluides (`FlowingFluid.canSpreadTo`, y compris les fluides des mods via `<mod>:grief`).
 - **Performances** : rien n'est calculé dans une dimension sans région. Les régions sont indexées par tronçon (chunk), et la pile d'appels n'est lue que si le bloc modifié est dans une région protégée.
-- Inspiré de [WorldGuard](https://github.com/EngineHub/WorldGuard) (plugin Bukkit) ; code entièrement réécrit pour Forge. Voir les [crédits](#-crédits).
+- Inspiré de [WorldGuard](https://github.com/EngineHub/WorldGuard) (plugin Bukkit) ; code entièrement réécrit pour Forge. Voir les [crédits](#-crédits-et-licence).
 
-## 🛠️ Compiler le mod
+## 🛠️ Compiler depuis les sources
 
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
@@ -218,7 +219,7 @@ Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un J
 ./gradlew runServer   # lancer un serveur de test
 ```
 
-## 🧩 Mods de la suite « La Papeterie »
+## 🧩 La suite La Papeterie
 
 La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
 
@@ -240,7 +241,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
-## 🙏 Crédits
+## 📄 Crédits et licence
 
 Ce mod est une adaptation pour Forge du célèbre plugin **[WorldGuard](https://enginehub.org/worldguard)** (Bukkit / Spigot / Paper).
 Le principe des régions, des flags, des groupes et des priorités, ainsi que les noms des commandes, viennent de leur travail :
@@ -252,6 +253,6 @@ Merci à eux ! 💛
 
 *La Papeterie - WorldGuard n'est ni affilié à EngineHub ni soutenu par EngineHub. Le code a été entièrement réécrit pour Forge, sans réutiliser celui du plugin. Pour un problème avec ce mod, ouvrez une issue [ici](https://github.com/Yahiito/LaPapeterie-WorldGuard/issues), pas chez EngineHub.*
 
-## 📄 Licence
+### Licence
 
 © Yahiito — Tous droits réservés (code de ce mod). WorldGuard appartient à ses auteurs respectifs.
