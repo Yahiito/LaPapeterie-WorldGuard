@@ -59,7 +59,7 @@ public class RegionCommands {
 
     private static LiteralArgumentBuilder<CommandSourceStack> build(String name) {
         SuggestionProvider<CommandSourceStack> ids = (c, b) -> SharedSuggestionProvider.suggest(regionIds(c.getSource()), b);
-        SuggestionProvider<CommandSourceStack> flags = (c, b) -> SharedSuggestionProvider.suggest(Flags.suggestions(), b);
+        SuggestionProvider<CommandSourceStack> flags = (c, b) -> suggestFlag(b);
 
         return Commands.literal(name)
                 .requires(s -> NODES.stream().anyMatch(n -> Perms.has(s, "worldguard.region." + n) || Perms.has(s, "worldguard.region." + n + ".own")))
@@ -89,11 +89,9 @@ public class RegionCommands {
                                 .executes(RegionCommands::select)))
                 .then(Commands.literal("flag").requires(permOrOwn("worldguard.region.flag"))
                         .then(Commands.argument("id", StringArgumentType.word()).suggests(ids)
-                                .then(Commands.argument("flag", StringArgumentType.string()).suggests(flags)
-                                        .executes(c -> flag(c, ""))
-                                        .then(Commands.argument("valeur", StringArgumentType.greedyString())
-                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("allow", "deny", "-g nonmembers deny", "-g members allow", "-g nonmembers", "-g members", "-g owners"), b))
-                                                .executes(c -> flag(c, StringArgumentType.getString(c, "valeur")))))))
+                                // Texte libre « <flag> [-g groupe] [valeur] » : les arguments Brigadier refusent le « : » de « mts:grief ».
+                                .then(Commands.argument("flag", StringArgumentType.greedyString()).suggests(flags)
+                                        .executes(c -> flag(c, StringArgumentType.getString(c, "flag"))))))
                 .then(Commands.literal("flags").executes(c -> flagList(c.getSource())))
                 .then(Commands.literal("mods").executes(c -> modList(c.getSource())))
                 .then(memberCmd("addmember", true, false))
@@ -340,11 +338,25 @@ public class RegionCommands {
 
     // ------------------------------------------------------------------ flags
 
-    private static int flag(CommandContext<CommandSourceStack> c, String rest) {
+    /** Suggestions de « <flag> [-g groupe] [valeur] » : le nom du flag, puis les valeurs. */
+    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestFlag(
+            com.mojang.brigadier.suggestion.SuggestionsBuilder b) {
+        String in = b.getRemaining();
+        int sp = in.lastIndexOf(' ');
+        if (sp < 0) return SharedSuggestionProvider.suggest(Flags.suggestions(), b);
+        String before = in.substring(0, sp + 1);
+        var sub = b.createOffset(b.getStart() + sp + 1);
+        List<String> opts = before.trim().endsWith("-g") ? Flags.GROUPS : List.of("allow", "deny", "-g");
+        return SharedSuggestionProvider.suggest(opts, sub);
+    }
+
+    private static int flag(CommandContext<CommandSourceStack> c, String input) {
         CommandSourceStack s = c.getSource();
         Region r = editable(s, StringArgumentType.getString(c, "id"), "worldguard.region.flag");
         if (r == null) return 0;
-        String name = StringArgumentType.getString(c, "flag").toLowerCase(Locale.ROOT);
+        String[] split = input.trim().split("\\s+", 2);
+        String name = split[0].replace("\"", "").toLowerCase(Locale.ROOT);
+        String rest = split.length > 1 ? split[1] : "";
         Flags.Def def = Flags.get(name);
         if (def == null) return fail(s, "Flag inconnu : " + name + " (voir /rg flags).");
 
