@@ -8,6 +8,7 @@
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
 ![Java](https://img.shields.io/badge/Java-17-007396)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
+![WorldEdit](https://img.shields.io/badge/WorldEdit-7.2.15%2B-8B3A3A)
 ![Côté](https://img.shields.io/badge/c%C3%B4t%C3%A9-serveur-555555)
 
 </div>
@@ -32,7 +33,8 @@
 ## ✨ Fonctionnalités
 
 ### 🗺️ Régions comme dans WorldGuard
-- **Sélection à la baguette** (hache en bois) : clic gauche = point 1, clic droit = point 2. Le **contour s'affiche en particules** tant que vous tenez la baguette.
+- **Sélection avec WorldEdit**, comme avec le plugin : `//wand`, `//pos1`, `//pos2`, `//expand vert`... Les régions peuvent être des **cuboïdes** ou des **polygones** (`//sel poly`).
+- `/rg select` recharge une région dans votre sélection WorldEdit (pour la modifier, la copier, la redéfinir...).
 - `/rg define spawn` crée la région ; vous en êtes **propriétaire**. Sans réglage, **seuls les membres peuvent construire** dedans.
 - **Propriétaires et membres** : des joueurs, ou des **rôles** de [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) (`r:moderateur`).
 - **Priorités** pour les régions imbriquées (un magasin dans une ville...), et une **région globale** `__global__` par dimension.
@@ -49,17 +51,18 @@ Aucun bloc, objet ni paquet réseau ajouté : les joueurs n'ont rien à installe
 
 ## 📦 Installation
 
-1. Installer **Minecraft Forge 1.20.1** (47.x).
+1. Installer **Minecraft Forge 1.20.1** (47.x) et **[WorldEdit](https://modrinth.com/plugin/worldedit) 7.2.15+ pour Forge** (dépendance obligatoire, sur le serveur).
 2. Placer `lapapeterie_worldguard-1.0.0.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
 3. Optionnel : installer [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) pour gérer les permissions par rôles.
 
 ## 🎮 Prise en main
 
 ```text
-/rg wand                         → la baguette (hache en bois)
+//wand                           → la baguette WorldEdit (hache en bois)
 clic gauche sur un bloc          → point 1
 clic droit sur un autre bloc     → point 2
-/rg sel vert                     → (optionnel) toute la hauteur du monde
+//expand vert                    → (optionnel) toute la hauteur du monde
+                                   (ou //sel poly puis des clics droits pour un polygone)
 /rg define ville                 → crée la région « ville »
 /rg addmember ville Bready r:maire
 /rg flag ville pvp deny
@@ -149,13 +152,11 @@ Alias : `/rg`, `/region`, `/regions`.
 
 | Commande | Description |
 |---|---|
-| `/rg wand` | Donne la baguette de sélection. |
-| `/rg pos1` · `/rg pos2` | Point 1 / 2 à vos pieds. |
-| `/rg sel vert` · `/rg sel clear` | Étend la sélection à toute la hauteur / l'efface. |
-| `/rg define <id>` | Crée une région à partir de la sélection. |
-| `/rg redefine <id>` | Redimensionne une région. |
+| `//wand`, `//pos1`, `//sel poly`... | Sélection : ce sont les commandes de **WorldEdit**. |
+| `/rg define <id>` | Crée une région à partir de la sélection WorldEdit (cuboïde ou polygone). |
+| `/rg redefine <id>` | Redimensionne une région avec la sélection WorldEdit. |
 | `/rg remove <id>` | Supprime une région (`__global__` : remise à zéro). |
-| `/rg select <id>` | Charge les limites d'une région dans votre sélection. |
+| `/rg select <id>` | Charge la région dans votre sélection WorldEdit. |
 | `/rg list [page]` · `/rg info [id]` | Liste / détails (sans id : les régions où vous êtes). |
 | `/rg flag <id> <flag> [-g groupe] [valeur]` | Pose ou retire un flag. |
 | `/rg flags` · `/rg mods` | Tous les flags / les mods utilisables dans les règles. |
@@ -171,7 +172,6 @@ Avec **La Papeterie - EssentialsX**, ce sont ses rôles qui décident (`worldgua
 
 | Permission | Pour |
 |---|---|
-| `worldguard.wand` | Baguette, `/rg pos1`, `pos2`, `sel` |
 | `worldguard.region.define` / `.redefine` / `.remove` | Créer / redimensionner / supprimer |
 | `worldguard.region.list` / `.info` / `.select` / `.teleport` | Consulter, sélectionner, se téléporter |
 | `worldguard.region.flag` | Poser des flags |
@@ -180,7 +180,7 @@ Avec **La Papeterie - EssentialsX**, ce sont ses rôles qui décident (`worldgua
 | `worldguard.bypass` | Pouvoir utiliser `/rg bypass` |
 | `worldguard.region.<action>.own` | La même action, **uniquement sur ses propres régions** (ex. : `worldguard.region.flag.own`, `worldguard.region.members.own`) |
 
-Les commandes sans permission sont invisibles pour le joueur.
+Les commandes sans permission sont invisibles pour le joueur. Les commandes `//` de sélection dépendent des permissions de WorldEdit (`worldedit.wand`, `worldedit.selection.*` : opérateurs par défaut).
 
 ## ⚙️ Configuration
 
@@ -188,10 +188,8 @@ Les commandes sans permission sont invisibles pour le joueur.
 
 | Option | Défaut | Description |
 |---|---|---|
-| `baguette` | `minecraft:wooden_axe` | Objet de sélection. |
 | `bypass_par_defaut` | `false` | Les joueurs avec `worldguard.bypass` contournent les protections dès la connexion. |
 | `operateurs_toutes_permissions` | `true` | Sans EssentialsX : les opérateurs ont toutes les permissions. |
-| `afficher_selection` | `true` | Contour de la sélection en particules. |
 | `intervalle_deplacement` | `4` | Ticks entre deux vérifications d'entrée / sortie. |
 | `attribution_mods` | `true` | Règles `<mod>:grief` pour les blocs modifiés sans joueur. |
 
@@ -200,6 +198,7 @@ Les régions sont dans `<monde>/lapapeterie_worldguard/regions.json` (par dimens
 ## 🔧 Fonctionnement technique
 
 - **Mod serveur uniquement** : aucun objet, bloc ni paquet réseau ; les clients vanilla ou moddés se connectent sans l'installer.
+- **WorldEdit** : la sélection (cuboïde, polygone) est lue dans la session WorldEdit du joueur, et `/rg select` y renvoie une région. Les modifications faites avec WorldEdit (`//set`...) ne sont pas bloquées par les régions, comme avec le plugin : c'est l'outil des administrateurs.
 - **Événements Forge** pour tout ce qui en a : casser, poser, clic droit, attaques, explosions, apparitions, montures, objets, chat, commandes...
 - **Mixins** pour ce qui n'en a pas :
   - `Level.setBlock` et `Level.destroyBlock` sont vérifiés **avant** chaque modification côté serveur. `destroyBlock` est bloqué avant que les objets tombent, donc pas de duplication.
@@ -245,7 +244,7 @@ Ce mod est une adaptation pour Forge du célèbre plugin **[WorldGuard](https://
 Le principe des régions, des flags, des groupes et des priorités, ainsi que les noms des commandes, viennent de leur travail :
 
 - **[EngineHub](https://enginehub.org) et les [contributeurs de WorldGuard](https://github.com/EngineHub/WorldGuard/graphs/contributors)** (licence GPL-3.0) ;
-- ainsi que **WorldEdit**, dont vient la baguette de sélection.
+- ainsi que **[WorldEdit](https://enginehub.org/worldedit)**, utilisé pour les sélections.
 
 Merci à eux ! 💛
 

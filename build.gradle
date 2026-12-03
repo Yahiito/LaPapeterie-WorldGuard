@@ -48,8 +48,18 @@ mixin {
     config "lapapeterie_worldguard.mixins.json"
 }
 
+repositories {
+    // WorldEdit (dépendance obligatoire) : publié sur Modrinth
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // WorldEdit 7.2.15 pour Forge 1.20.1 : sélections (//wand, //pos1...) utilisées par /rg define
+    implementation fg.deobf("maven.modrinth:worldedit:${worldedit_version}")
     annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
 }
 

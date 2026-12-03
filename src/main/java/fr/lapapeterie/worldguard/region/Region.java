@@ -11,6 +11,8 @@ public class Region {
     public String id = "";
     public boolean global = false;
     public int minX, minY, minZ, maxX, maxY, maxZ;
+    /** Polygone (comme //sel poly de WorldEdit) : sommets [x, z] ; null = cuboïde. */
+    public List<int[]> points = null;
     public int priority = 0;
     public Set<UUID> owners = new LinkedHashSet<>();
     public Set<UUID> members = new LinkedHashSet<>();
@@ -49,6 +51,7 @@ public class Region {
     }
 
     public void setBounds(BlockPos a, BlockPos b) {
+        points = null;
         minX = Math.min(a.getX(), b.getX());
         minY = Math.min(a.getY(), b.getY());
         minZ = Math.min(a.getZ(), b.getZ());
@@ -58,7 +61,54 @@ public class Region {
     }
 
     public boolean contains(int x, int y, int z) {
-        return global || (x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ);
+        if (global) return true;
+        if (x < minX || x > maxX || y < minY || y > maxY || z < minZ || z > maxZ) return false;
+        return points == null || points.size() < 3 || inPolygon(x, z);
+    }
+
+    public boolean isPolygon() {
+        return points != null && points.size() >= 3;
+    }
+
+    /** Point dans le polygone, bords compris (même algorithme que WorldGuard). */
+    private boolean inPolygon(int tx, int tz) {
+        boolean inside = false;
+        int n = points.size();
+        int xOld = points.get(n - 1)[0], zOld = points.get(n - 1)[1];
+        for (int[] pt : points) {
+            int xNew = pt[0], zNew = pt[1];
+            if (xNew == tx && zNew == tz) return true;
+            int x1, z1, x2, z2;
+            if (xNew > xOld) {
+                x1 = xOld; x2 = xNew; z1 = zOld; z2 = zNew;
+            } else {
+                x1 = xNew; x2 = xOld; z1 = zNew; z2 = zOld;
+            }
+            if (x1 <= tx && tx <= x2) {
+                long cross = ((long) tz - z1) * (x2 - x1) - ((long) z2 - z1) * (tx - x1);
+                if (cross == 0) {
+                    if ((z1 <= tz) == (tz <= z2)) return true;
+                } else if (cross < 0 && x1 != tx) {
+                    inside = !inside;
+                }
+            }
+            xOld = xNew;
+            zOld = zNew;
+        }
+        return inside;
+    }
+
+    /** Polygone : sommets + hauteurs ; les limites deviennent la boîte englobante. */
+    public void setPolygon(List<int[]> pts, int y1, int y2) {
+        points = new ArrayList<>(pts);
+        minX = maxX = pts.get(0)[0];
+        minZ = maxZ = pts.get(0)[1];
+        for (int[] p : pts) {
+            minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+            minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]);
+        }
+        minY = Math.min(y1, y2);
+        maxY = Math.max(y1, y2);
     }
 
     public boolean contains(BlockPos p) {
@@ -66,6 +116,11 @@ public class Region {
     }
 
     public long volume() {
+        if (isPolygon()) {
+            long c = 0;
+            for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) if (inPolygon(x, z)) c++;
+            return c * (maxY - minY + 1);
+        }
         return (long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1);
     }
 

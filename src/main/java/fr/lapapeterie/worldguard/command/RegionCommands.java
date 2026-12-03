@@ -8,7 +8,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import fr.lapapeterie.worldguard.event.PlayerTracker;
+import fr.lapapeterie.worldguard.compat.WorldEditSelection;
 import fr.lapapeterie.worldguard.perm.Perms;
 import fr.lapapeterie.worldguard.region.*;
 import net.minecraft.ChatFormatting;
@@ -62,21 +62,10 @@ public class RegionCommands {
         SuggestionProvider<CommandSourceStack> flags = (c, b) -> SharedSuggestionProvider.suggest(Flags.suggestions(), b);
 
         return Commands.literal(name)
-                .requires(s -> Perms.has(s, "worldguard.wand") || NODES.stream().anyMatch(n -> Perms.has(s, "worldguard.region." + n) || Perms.has(s, "worldguard.region." + n + ".own")))
+                .requires(s -> NODES.stream().anyMatch(n -> Perms.has(s, "worldguard.region." + n) || Perms.has(s, "worldguard.region." + n + ".own")))
                 .executes(c -> help(c.getSource()))
                 .then(Commands.literal("aide").executes(c -> help(c.getSource())))
                 .then(Commands.literal("help").executes(c -> help(c.getSource())))
-                // --- sélection
-                .then(Commands.literal("wand").requires(perm("worldguard.wand")).executes(c -> wand(c.getSource())))
-                .then(Commands.literal("pos1").requires(perm("worldguard.wand")).executes(c -> pos(c.getSource(), true)))
-                .then(Commands.literal("pos2").requires(perm("worldguard.wand")).executes(c -> pos(c.getSource(), false)))
-                .then(Commands.literal("sel").requires(perm("worldguard.wand"))
-                        .then(Commands.literal("vert").executes(c -> selVert(c.getSource())))
-                        .then(Commands.literal("clear").executes(c -> {
-                            Selection.clear(c.getSource().getPlayerOrException().getUUID());
-                            ok(c.getSource(), "Sélection effacée.");
-                            return 1;
-                        })))
                 // --- régions
                 .then(Commands.literal("define").requires(perm("worldguard.region.define"))
                         .then(Commands.argument("id", StringArgumentType.word())
@@ -171,9 +160,8 @@ public class RegionCommands {
     private static int help(CommandSourceStack s) {
         s.sendSuccess(() -> Component.literal("=== La Papeterie - WorldGuard ===").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.BOLD), false);
         String[] lines = {
-                "/rg wand : baguette (clic gauche = point 1, clic droit = point 2)",
-                "/rg pos1 | pos2 : point à vos pieds  •  /rg sel vert : toute la hauteur",
-                "/rg define <id> : crée la région depuis la sélection",
+                "Sélection avec WorldEdit : //wand (clic gauche / droit), //pos1, //pos2, //sel poly, //expand vert",
+                "/rg define <id> : crée la région depuis la sélection WorldEdit",
                 "/rg redefine <id>  •  /rg remove <id>  •  /rg select <id>",
                 "/rg list  •  /rg info [id]  •  /rg tp <id>",
                 "/rg flag <id> <flag> [-g groupe] [valeur] (sans valeur = supprime)",
@@ -185,58 +173,43 @@ public class RegionCommands {
         return 1;
     }
 
-    // ------------------------------------------------------------------ sélection
-
-    private static int wand(CommandSourceStack s) throws CommandSyntaxException {
-        ServerPlayer p = s.getPlayerOrException();
-        String id = fr.lapapeterie.worldguard.config.WGConfig.get(fr.lapapeterie.worldguard.config.WGConfig.WAND_ITEM, "minecraft:wooden_axe");
-        var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
-        if (item == null || item == net.minecraft.world.item.Items.AIR) return fail(s, "Objet de baguette inconnu : " + id);
-        if (!p.getInventory().add(new ItemStack(item))) p.drop(new ItemStack(item), false);
-        ok(s, "Baguette donnée : clic gauche = point 1, clic droit = point 2.");
-        return 1;
-    }
-
-    private static int pos(CommandSourceStack s, boolean first) throws CommandSyntaxException {
-        ServerPlayer p = s.getPlayerOrException();
-        PlayerTracker.select(p, first, p.blockPosition());
-        return 1;
-    }
-
-    private static int selVert(CommandSourceStack s) throws CommandSyntaxException {
-        ServerPlayer p = s.getPlayerOrException();
-        Selection sel = Selection.of(p.getUUID());
-        if (!sel.complete()) return fail(s, "Faites d'abord une sélection (points 1 et 2).");
-        Level l = p.level();
-        sel.pos1 = new BlockPos(sel.pos1.getX(), l.getMinBuildHeight(), sel.pos1.getZ());
-        sel.pos2 = new BlockPos(sel.pos2.getX(), l.getMaxBuildHeight() - 1, sel.pos2.getZ());
-        ok(s, "Sélection étendue de Y=" + l.getMinBuildHeight() + " à Y=" + (l.getMaxBuildHeight() - 1) + " (" + sel.volume() + " blocs).");
-        return 1;
-    }
-
     // ------------------------------------------------------------------ define / remove
 
     private static int define(CommandContext<CommandSourceStack> c, boolean redefine) throws CommandSyntaxException {
         CommandSourceStack s = c.getSource();
         ServerPlayer p = s.getPlayerOrException();
         String id = StringArgumentType.getString(c, "id").toLowerCase(Locale.ROOT);
-        Selection sel = Selection.of(p.getUUID());
-        if (!sel.complete() || !p.level().dimension().equals(sel.dim))
-            return fail(s, "Sélectionnez d'abord une zone dans cette dimension : /rg wand, puis clic gauche et clic droit.");
         Region r;
+        String note;
         if (redefine) {
             r = editable(s, id, "worldguard.region.redefine");
             if (r == null) return 0;
             if (r.global) return fail(s, "La région globale n'a pas de limites.");
-            r.setBounds(sel.pos1, sel.pos2);
+            Region tmp = new Region();
+            try {
+                note = WorldEditSelection.apply(p, tmp);
+            } catch (WorldEditSelection.NoSelection ex) {
+                return fail(s, ex.getMessage());
+            }
+            r.points = tmp.points;
+            r.minX = tmp.minX; r.minY = tmp.minY; r.minZ = tmp.minZ;
+            r.maxX = tmp.maxX; r.maxY = tmp.maxY; r.maxZ = tmp.maxZ;
             RegionManager.save();
+            if (note != null) info(s, note);
             ok(s, "Région « " + id + " » redéfinie (" + r.volume() + " blocs).");
             return 1;
         }
         if (!validId(id)) return fail(s, "Nom invalide : lettres minuscules, chiffres, _ et - (48 max).");
         RegionManager.Dim d = RegionManager.dim(p.level());
         if (d.regions.containsKey(id)) return fail(s, "La région « " + id + " » existe déjà (/rg redefine pour la redimensionner).");
-        r = new Region(id, sel.pos1, sel.pos2);
+        r = new Region();
+        r.id = id;
+        try {
+            note = WorldEditSelection.apply(p, r);
+        } catch (WorldEditSelection.NoSelection ex) {
+            return fail(s, ex.getMessage());
+        }
+        if (note != null) info(s, note);
         r.owners.add(p.getUUID());
         r.names.put(p.getUUID().toString(), p.getGameProfile().getName());
         synchronized (RegionManager.class) {
@@ -313,6 +286,7 @@ public class RegionCommands {
         MinecraftServer server = s.getServer();
         s.sendSuccess(() -> Component.literal("=== Région " + r.id + " ===").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.BOLD), false);
         if (!r.global) {
+            if (r.isPolygon()) line(s, "Forme", "polygone de " + r.points.size() + " points, Y " + r.minY + " → " + r.maxY);
             line(s, "Limites", r.minX + ", " + r.minY + ", " + r.minZ + " → " + r.maxX + ", " + r.maxY + ", " + r.maxZ + " (" + r.volume() + " blocs)");
             line(s, "Priorité", String.valueOf(r.priority));
         }
@@ -359,11 +333,8 @@ public class RegionCommands {
         Region r = editable(s, id, "worldguard.region.select");
         if (r == null) return 0;
         if (r.global) return fail(s, "La région globale n'a pas de limites.");
-        Selection sel = Selection.of(p.getUUID());
-        sel.dim = p.level().dimension();
-        sel.pos1 = r.min();
-        sel.pos2 = r.max();
-        ok(s, "Région « " + r.id + " » sélectionnée (tenez la baguette pour voir le contour).");
+        WorldEditSelection.select(p, r);
+        ok(s, "Région « " + r.id + " » chargée dans votre sélection WorldEdit (//set, //copy, /rg redefine...).");
         return 1;
     }
 

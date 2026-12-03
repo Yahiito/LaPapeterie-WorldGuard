@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * (WorldEdit est ignoré : c'est l'outil des administrateurs, pas un mod qui modifie le monde tout seul.)
  * Retrouve quel mod est à l'origine d'une action, pour TOUS les mods sans code spécifique :
  * <ol>
  *   <li>on remonte la pile d'appels jusqu'à la première classe qui appartient à un mod (chaque mod Forge est
@@ -27,7 +28,7 @@ import java.util.Set;
  */
 public final class Attribution {
     private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
-    private static final Set<String> IGNORED = Set.of("minecraft", "forge", LaPapeterieWorldGuard.MODID);
+    private static final Set<String> IGNORED = Set.of("minecraft", "forge", "worldedit", LaPapeterieWorldGuard.MODID);
     private static volatile Map<String, String> moduleToMod;
 
     private static final ClassValue<String> MOD_OF_CLASS = new ClassValue<>() {
