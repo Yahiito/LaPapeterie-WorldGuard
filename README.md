@@ -45,6 +45,15 @@
 - **Aucun code spécifique à un mod** : le mod retrouve tout seul quel mod casse ou pose un bloc, même quand ce mod ne passe par aucun événement Forge (véhicules, machines, foreuses, explosions...). Voir le [fonctionnement technique](#-fonctionnement-technique).
 - `/rg mods` liste les mods installés, et l'autocomplétion de `/rg flag` propose leurs règles.
 
+### 🛠️ Gestion et administration
+- `/rg redefine` redimensionne une région, `/rg remove` la supprime (`__global__` : remise à zéro).
+- `/rg list` et `/rg info` : liste des régions, détails d'une région ou de celles où vous êtes.
+- `/rg tp` téléporte au centre d'une région.
+- **Mode contournement** `/rg bypass` pour les administrateurs (actif dès la connexion en option).
+- **Permissions** par commande, gérées par les rôles d'EssentialsX ou, sans lui, par le statut d'opérateur (voir [Permissions](#-permissions)).
+- **Entrée / sortie** des joueurs vérifiée à intervalle réglable (`greeting`, `farewell`, `entry`, `exit`).
+- Régions sauvegardées par dimension dans `regions.json`, rechargeables avec `/rg reload`.
+
 ### 🖥️ 100 % serveur
 Aucun bloc, objet ni paquet réseau ajouté : les joueurs n'ont rien à installer.
 
@@ -240,6 +249,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
 | [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
 | [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Temps](https://github.com/Yahiito/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
