@@ -1,0 +1,51 @@
+plugins {
+    id 'fabric-loom' version '1.7-SNAPSHOT'
+}
+
+// Version et identifiant repris du build Forge, pour qu'ils restent identiques.
+def rootProps = new Properties()
+file('../gradle.properties').withInputStream { rootProps.load(it) }
+version = rootProps.mod_version
+group = rootProps.mod_group_id
+
+base {
+    archivesName = "${rootProps.mod_id}-fabric"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+// Code indépendant du loader, partagé avec Forge (régions, commandes, protections, mixins communs).
+sourceSets.main.java.srcDir '../common/src/main/java'
+
+loom {
+    mixin.defaultRefmapName = 'lapapeterie_worldguard.refmap.json'
+}
+
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // Sélections WorldEdit (//wand, //pos1...) utilisées par /rg define.
+    modImplementation "maven.modrinth:worldedit:${worldedit_version}"
+}
+
+processResources {
+    def props = [version: version]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}

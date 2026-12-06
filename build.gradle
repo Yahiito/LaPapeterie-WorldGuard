@@ -19,6 +19,9 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// Code indépendant du loader, partagé avec la version Fabric (fabric/).
+sourceSets.main.java.srcDir 'common/src/main/java'
+
 minecraft {
     mappings channel: 'official', version: minecraft_version
     copyIdeResources = true

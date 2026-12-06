@@ -2,10 +2,11 @@
 
 # 🛡️ La Papeterie - WorldGuard
 
-**Les régions protégées de WorldGuard, réécrites pour Forge, et compatibles avec tous les mods : dans une zone, chaque mod installé a ses propres règles. Exemple : les véhicules d'Immersive Vehicles peuvent toujours être détruits, mais ne cassent plus aucun bloc.**
+**Les régions protégées de WorldGuard, réécrites pour Forge et Fabric, et compatibles avec tous les mods : dans une zone, chaque mod installé a ses propres règles. Exemple : les véhicules d'Immersive Vehicles peuvent toujours être détruits, mais ne cassent plus aucun bloc.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Fabric](https://img.shields.io/badge/Fabric-0.14.21%2B-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
 ![WorldEdit](https://img.shields.io/badge/WorldEdit-7.2.15%2B-8B3A3A)
@@ -42,7 +43,7 @@
 
 ### 🧩 Compatible avec tous les mods
 - Chaque mod installé reçoit des **règles à son nom** : `<modid>:break`, `<modid>:place`, `<modid>:interact`, `<modid>:use`, `<modid>:attack`, `<modid>:entity-interact`, `<modid>:spawn`, `<modid>:grief`, `<modid>:damage`. `*:<action>` vise **tous les mods** d'un coup.
-- **Aucun code spécifique à un mod** : le mod retrouve tout seul quel mod casse ou pose un bloc, même quand ce mod ne passe par aucun événement Forge (véhicules, machines, foreuses, explosions...). Voir le [fonctionnement technique](#-fonctionnement-technique).
+- **Aucun code spécifique à un mod** : le mod retrouve tout seul quel mod casse ou pose un bloc, même quand ce mod ne passe par aucun événement du loader (véhicules, machines, foreuses, explosions...). Voir le [fonctionnement technique](#-fonctionnement-technique).
 - `/rg mods` liste les mods installés, et l'autocomplétion de `/rg flag` propose leurs règles.
 
 ### 🛠️ Gestion et administration
@@ -59,9 +60,15 @@ Aucun bloc, objet ni paquet réseau ajouté : les joueurs n'ont rien à installe
 
 ## 📦 Installation
 
-1. Installer **Minecraft Forge 1.20.1** (47.x) et **[WorldEdit](https://modrinth.com/plugin/worldedit) 7.2.15+ pour Forge** (dépendance obligatoire, sur le serveur).
-2. Placer `lapapeterie_worldguard-1.0.0.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
-3. Optionnel : installer [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) pour gérer les permissions par rôles.
+**Forge**
+1. Installer **Minecraft Forge 1.20.1** (47.x) et **[WorldEdit](https://modrinth.com/plugin/worldedit) 7.2.15+** (dépendance obligatoire, sur le serveur).
+2. Placer `lapapeterie_worldguard-1.0.1.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
+
+**Fabric**
+1. Installer **Fabric Loader 0.14.21+** pour Minecraft 1.20.1, **[Fabric API](https://modrinth.com/mod/fabric-api)** et **[WorldEdit](https://modrinth.com/plugin/worldedit) 7.2.15+** (dépendances obligatoires, sur le serveur).
+2. Placer `lapapeterie_worldguard-fabric-1.0.1.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
+
+**Dans les deux cas**, optionnel : installer [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) pour gérer les permissions par rôles.
 
 ## 🎮 Prise en main
 
@@ -137,7 +144,7 @@ Groupes : `all` (défaut), `members`, `owners`, `nonmembers`, `nonowners`.
 | `invincible` | allow/deny | `allow` = aucun dégât. |
 | `mob-spawning` | allow/deny | Apparition naturelle des créatures et cages. |
 | `tnt` / `creeper-explosion` / `other-explosion` | allow/deny | Les explosions cassent les blocs. |
-| `mob-grief` / `enderman-grief` | allow/deny | Créatures qui modifient les blocs. |
+| `mob-grief` / `enderman-grief` | allow/deny | Créatures qui modifient les blocs. Sous Fabric : seulement les explosions et les blocs posés ou cassés par un mod. |
 | `fire-spread` / `lava-fire` | allow/deny | Propagation du feu. |
 | `lava-flow` / `water-flow` | allow/deny | Écoulement des fluides. |
 | `leaf-decay` | allow/deny | Disparition des feuilles. |
@@ -194,7 +201,7 @@ Alias : `/rg`, `/region`, `/regions`.
 
 ### Configuration
 
-`config/lapapeterie_worldguard/config.toml` :
+`config/lapapeterie_worldguard/config.toml` (Forge) ou `config/lapapeterie_worldguard/config.json` (Fabric), mêmes options :
 
 | Option | Défaut | Description |
 |---|---|---|
@@ -209,22 +216,24 @@ Les régions sont dans `<monde>/lapapeterie_worldguard/regions.json` (par dimens
 
 - **Mod serveur uniquement** : aucun objet, bloc ni paquet réseau ; les clients vanilla ou moddés se connectent sans l'installer.
 - **WorldEdit** : la sélection (cuboïde, polygone) est lue dans la session WorldEdit du joueur, et `/rg select` y renvoie une région. Les modifications faites avec WorldEdit (`//set`...) ne sont pas bloquées par les régions, comme avec le plugin : c'est l'outil des administrateurs.
-- **Événements Forge** pour tout ce qui en a : casser, poser, clic droit, attaques, explosions, apparitions, montures, objets, chat, commandes...
+- **Un seul code pour Forge et Fabric** : régions, commandes, flags, mixins communs et décisions de protection sont dans `common/`. Chaque loader branche seulement ses événements dessus.
+- **Événements Forge** (ou **Fabric API**) pour tout ce qui en a : casser, poser, clic droit, attaques, explosions, apparitions, montures, objets, chat, commandes... Sous Fabric, ce qui n'a pas d'événement passe par des mixins (explosions, apparitions, montures, objets jetés ou ramassés, perles, chorus, commandes, piétinement, expérience).
 - **Mixins** pour ce qui n'en a pas :
   - `Level.setBlock` et `Level.destroyBlock` sont vérifiés **avant** chaque modification côté serveur. `destroyBlock` est bloqué avant que les objets tombent, donc pas de duplication.
-  - **Attribution au mod** : on remonte la pile d'appels jusqu'à la première classe qui appartient à un mod. Chaque mod Forge est un module Java : module → fichier du mod → modid. Un véhicule d'Immersive Vehicles qui casse un bloc appelle Minecraft depuis ses propres classes, donc le mod sait que c'est `mts`. À défaut, on prend l'entité en train de « tiquer ».
+  - **Attribution au mod** : on remonte la pile d'appels jusqu'à la première classe qui appartient à un mod. Sous Forge, chaque mod est un module Java : module → fichier du mod → modid. Sous Fabric : fichier d'où vient la classe → mod qui le déclare. Un véhicule d'Immersive Vehicles qui casse un bloc appelle Minecraft depuis ses propres classes, donc le mod sait que c'est `mts`. À défaut, on prend l'entité en train de « tiquer ».
   - Pendant qu'un joueur clique ou mine, les modifications, même faites par le code d'un mod (marteau 3×3, seau, outil...), sont attribuées **à ce joueur** et suivent ses droits de construction.
   - Un simple changement d'état (porte ouverte, four allumé, culture qui pousse) n'est pas une modification.
   - Feu (`FireBlock.tick`), feuilles (`LeavesBlock.randomTick`) et fluides (`FlowingFluid.canSpreadTo`, y compris les fluides des mods via `<mod>:grief`).
 - **Performances** : rien n'est calculé dans une dimension sans région. Les régions sont indexées par tronçon (chunk), et la pile d'appels n'est lue que si le bloc modifié est dans une région protégée.
-- Inspiré de [WorldGuard](https://github.com/EngineHub/WorldGuard) (plugin Bukkit) ; code entièrement réécrit pour Forge. Voir les [crédits](#-crédits-et-licence).
+- Inspiré de [WorldGuard](https://github.com/EngineHub/WorldGuard) (plugin Bukkit) ; code entièrement réécrit pour Forge et Fabric. Voir les [crédits](#-crédits-et-licence).
 
 ## 🛠️ Compiler depuis les sources
 
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
 ```bash
-./gradlew build       # → build/libs/lapapeterie_worldguard-1.0.0.jar
+./gradlew build             # Forge  → build/libs/lapapeterie_worldguard-1.0.1.jar
+./gradlew -p fabric build   # Fabric → fabric/build/libs/lapapeterie_worldguard-fabric-1.0.1.jar
 ./gradlew runServer   # lancer un serveur de test
 ```
 
@@ -255,7 +264,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 
 ## 📄 Crédits et licence
 
-Ce mod est une adaptation pour Forge du célèbre plugin **[WorldGuard](https://enginehub.org/worldguard)** (Bukkit / Spigot / Paper).
+Ce mod est une adaptation pour Forge et Fabric du célèbre plugin **[WorldGuard](https://enginehub.org/worldguard)** (Bukkit / Spigot / Paper).
 Le principe des régions, des flags, des groupes et des priorités, ainsi que les noms des commandes, viennent de leur travail :
 
 - **[EngineHub](https://enginehub.org) et les [contributeurs de WorldGuard](https://github.com/EngineHub/WorldGuard/graphs/contributors)** (licence GPL-3.0) ;
@@ -263,7 +272,7 @@ Le principe des régions, des flags, des groupes et des priorités, ainsi que le
 
 Merci à eux ! 💛
 
-*La Papeterie - WorldGuard n'est ni affilié à EngineHub ni soutenu par EngineHub. Le code a été entièrement réécrit pour Forge, sans réutiliser celui du plugin. Pour un problème avec ce mod, ouvrez une issue [ici](https://github.com/Yahiito/LaPapeterie-WorldGuard/issues), pas chez EngineHub.*
+*La Papeterie - WorldGuard n'est ni affilié à EngineHub ni soutenu par EngineHub. Le code a été entièrement réécrit pour Forge et Fabric, sans réutiliser celui du plugin. Pour un problème avec ce mod, ouvrez une issue [ici](https://github.com/Yahiito/LaPapeterie-WorldGuard/issues), pas chez EngineHub.*
 
 ### Licence
 

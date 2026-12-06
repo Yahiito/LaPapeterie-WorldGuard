@@ -1,0 +1,13 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
+
+// Build autonome (lancé avec ../gradlew -p fabric build) : le build Forge à la racine reste inchangé.
+rootProject.name = 'LaPapeterie-WorldGuard-Fabric'

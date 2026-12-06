@@ -1,9 +1,6 @@
 package fr.lapapeterie.worldguard;
 
-import com.mojang.logging.LogUtils;
-import fr.lapapeterie.worldguard.command.RegionCommands;
 import fr.lapapeterie.worldguard.config.WGConfig;
-import fr.lapapeterie.worldguard.event.PlayerTracker;
 import fr.lapapeterie.worldguard.event.ProtectionEvents;
 import fr.lapapeterie.worldguard.perm.Perms;
 import fr.lapapeterie.worldguard.region.RegionManager;
@@ -14,7 +11,6 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.loading.FMLPaths;
-import org.slf4j.Logger;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -27,19 +23,17 @@ import java.nio.file.Path;
  */
 @Mod(LaPapeterieWorldGuard.MODID)
 public class LaPapeterieWorldGuard {
-    public static final String MODID = "lapapeterie_worldguard";
-    public static final Logger LOGGER = LogUtils.getLogger();
+    public static final String MODID = WG.MODID;
 
     public LaPapeterieWorldGuard() {
+        Platform.Holder.INSTANCE = new ForgePlatform();
         try {
             Files.createDirectories(configDir());
         } catch (IOException e) {
-            LOGGER.error("Impossible de créer le dossier de configuration", e);
+            WG.LOGGER.error("Impossible de créer le dossier de configuration", e);
         }
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, WGConfig.SPEC, MODID + "/config.toml");
         MinecraftForge.EVENT_BUS.register(new ProtectionEvents());
-        MinecraftForge.EVENT_BUS.register(new PlayerTracker());
-        MinecraftForge.EVENT_BUS.register(new RegionCommands());
         MinecraftForge.EVENT_BUS.addListener((ServerStartingEvent e) -> {
             Perms.init();
             RegionManager.load(e.getServer());

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "lapapeterie_worldguard",
+  "version": "${version}",
+  "name": "La Papeterie - WorldGuard",
+  "description": "Les régions protégées de WorldGuard pour Fabric : sélection WorldEdit, /rg define, membres et propriétaires, flags (build, pvp, tnt, entry, greeting...), et des règles par mod (ex. : <mod>:grief deny).",
+  "authors": ["Yahiito"],
+  "contributors": ["Adapté du plugin WorldGuard (https://enginehub.org/worldguard) : merci à EngineHub. Mod non affilié à EngineHub."],
+  "contact": {
+    "sources": "https://github.com/Yahiito/LaPapeterie-WorldGuard",
+    "issues": "https://github.com/Yahiito/LaPapeterie-WorldGuard/issues"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.lapapeterie.worldguard.fabric.WorldGuardFabric"]
+  },
+  "mixins": ["lapapeterie_worldguard.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*",
+    "worldedit": ">=7.2"
+  }
+}
