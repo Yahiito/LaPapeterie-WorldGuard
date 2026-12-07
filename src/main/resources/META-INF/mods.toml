@@ -35,10 +35,10 @@ versionRange="[1.0.0,)"
 ordering="AFTER"
 side="SERVER"
 
-# Obligatoire : les régions se sélectionnent avec WorldEdit (//wand, //pos1, //pos2...).
+# Optionnel : si WorldEdit est installé, les régions se sélectionnent avec lui (//wand, //pos1, //sel poly...). Sinon : /rg pos1, /rg pos2.
 [[dependencies.lapapeterie_worldguard]]
 modId="worldedit"
-mandatory=true
+mandatory=false
 versionRange="[7.2,)"
 ordering="AFTER"
 side="SERVER"

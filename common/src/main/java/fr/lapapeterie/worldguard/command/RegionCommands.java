@@ -8,7 +8,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import fr.lapapeterie.worldguard.compat.WorldEditSelection;
+import fr.lapapeterie.worldguard.compat.Selection;
 import fr.lapapeterie.worldguard.perm.Perms;
 import fr.lapapeterie.worldguard.region.*;
 import net.minecraft.ChatFormatting;
@@ -65,6 +65,8 @@ public final class RegionCommands {
                 .then(Commands.literal("aide").executes(c -> help(c.getSource())))
                 .then(Commands.literal("help").executes(c -> help(c.getSource())))
                 // --- régions
+                .then(Commands.literal("pos1").requires(perm("worldguard.region.define")).executes(c -> corner(c.getSource(), 1)))
+                .then(Commands.literal("pos2").requires(perm("worldguard.region.define")).executes(c -> corner(c.getSource(), 2)))
                 .then(Commands.literal("define").requires(perm("worldguard.region.define"))
                         .then(Commands.argument("id", StringArgumentType.word())
                                 .executes(c -> define(c, false))))
@@ -153,11 +155,20 @@ public final class RegionCommands {
         return id.matches("[a-z0-9_\\-]{1,48}") && !id.equals(Region.GLOBAL);
     }
 
+    /** Sélection intégrée (sans WorldEdit) : un coin à la position du joueur. */
+    private static int corner(CommandSourceStack s, int n) throws CommandSyntaxException {
+        BlockPos pos = Selection.setCorner(s.getPlayerOrException(), n);
+        ok(s, "Coin " + n + " : " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + (Selection.worldEdit() ? " (WorldEdit installé : /rg define utilise sa sélection, //pos" + n + ")." : "."));
+        return 1;
+    }
+
     private static int help(CommandSourceStack s) {
         s.sendSuccess(() -> Component.literal("=== La Papeterie - WorldGuard ===").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.BOLD), false);
         String[] lines = {
-                "Sélection avec WorldEdit : //wand (clic gauche / droit), //pos1, //pos2, //sel poly, //expand vert",
-                "/rg define <id> : crée la région depuis la sélection WorldEdit",
+                Selection.worldEdit()
+                        ? "Sélection avec WorldEdit : //wand (clic gauche / droit), //pos1, //pos2, //sel poly, //expand vert"
+                        : "Sélection : /rg pos1 puis /rg pos2 aux deux coins opposés (à vos pieds)",
+                "/rg define <id> : crée la région depuis la sélection",
                 "/rg redefine <id>  •  /rg remove <id>  •  /rg select <id>",
                 "/rg list  •  /rg info [id]  •  /rg tp <id>",
                 "/rg flag <id> <flag> [-g groupe] [valeur] (sans valeur = supprime)",
@@ -183,8 +194,8 @@ public final class RegionCommands {
             if (r.global) return fail(s, "La région globale n'a pas de limites.");
             Region tmp = new Region();
             try {
-                note = WorldEditSelection.apply(p, tmp);
-            } catch (WorldEditSelection.NoSelection ex) {
+                note = Selection.apply(p, tmp);
+            } catch (Selection.NoSelection ex) {
                 return fail(s, ex.getMessage());
             }
             r.points = tmp.points;
@@ -201,8 +212,8 @@ public final class RegionCommands {
         r = new Region();
         r.id = id;
         try {
-            note = WorldEditSelection.apply(p, r);
-        } catch (WorldEditSelection.NoSelection ex) {
+            note = Selection.apply(p, r);
+        } catch (Selection.NoSelection ex) {
             return fail(s, ex.getMessage());
         }
         if (note != null) info(s, note);
@@ -329,8 +340,10 @@ public final class RegionCommands {
         Region r = editable(s, id, "worldguard.region.select");
         if (r == null) return 0;
         if (r.global) return fail(s, "La région globale n'a pas de limites.");
-        WorldEditSelection.select(p, r);
-        ok(s, "Région « " + r.id + " » chargée dans votre sélection WorldEdit (//set, //copy, /rg redefine...).");
+        Selection.select(p, r);
+        ok(s, Selection.worldEdit()
+                ? "Région « " + r.id + " » chargée dans votre sélection WorldEdit (//set, //copy, /rg redefine...)."
+                : "Région « " + r.id + " » chargée dans votre sélection (/rg pos1, /rg pos2, /rg redefine...).");
         return 1;
     }
 

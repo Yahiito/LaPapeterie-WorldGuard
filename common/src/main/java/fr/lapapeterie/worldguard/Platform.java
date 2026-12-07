@@ -1,9 +1,5 @@
 package fr.lapapeterie.worldguard;
 
-import com.sk89q.worldedit.entity.Player;
-import com.sk89q.worldedit.world.World;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
 import org.jetbrains.annotations.Nullable;
@@ -33,10 +29,6 @@ public interface Platform {
 
     /** Faux joueur d'une machine de mod. */
     boolean isFake(@Nullable Entity e);
-
-    Player wePlayer(ServerPlayer p);
-
-    World weWorld(ServerLevel l);
 
     // ------------------------------------------------------------------ configuration
 

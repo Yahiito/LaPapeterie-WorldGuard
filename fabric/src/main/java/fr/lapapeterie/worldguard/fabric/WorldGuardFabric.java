@@ -8,6 +8,7 @@ import fr.lapapeterie.worldguard.event.PlayerTracker;
 import fr.lapapeterie.worldguard.perm.Perms;
 import fr.lapapeterie.worldguard.region.RegionManager;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -34,6 +35,7 @@ public class WorldGuardFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Platform.Holder.INSTANCE = new FabricPlatform();
+        if (FabricLoader.getInstance().isModLoaded("worldedit")) fr.lapapeterie.worldguard.compat.Selection.adapter = new FabricWorldEdit();
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             Perms.init();

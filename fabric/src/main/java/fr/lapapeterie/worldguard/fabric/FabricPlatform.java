@@ -1,8 +1,5 @@
 package fr.lapapeterie.worldguard.fabric;
 
-import com.sk89q.worldedit.entity.Player;
-import com.sk89q.worldedit.fabric.FabricAdapter;
-import com.sk89q.worldedit.world.World;
 import fr.lapapeterie.worldguard.Platform;
 import fr.lapapeterie.worldguard.WG;
 import fr.lapapeterie.worldguard.util.Json;
@@ -10,8 +7,6 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.ModOrigin;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
 import java.net.URL;
@@ -98,16 +93,6 @@ final class FabricPlatform implements Platform {
     @Override
     public boolean isFake(Entity e) {
         return e instanceof FakePlayer;
-    }
-
-    @Override
-    public Player wePlayer(ServerPlayer p) {
-        return FabricAdapter.adaptPlayer(p);
-    }
-
-    @Override
-    public World weWorld(ServerLevel l) {
-        return FabricAdapter.adapt(l);
     }
 
     @Override

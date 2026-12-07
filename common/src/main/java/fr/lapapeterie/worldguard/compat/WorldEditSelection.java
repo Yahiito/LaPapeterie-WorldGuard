@@ -11,7 +11,7 @@ import com.sk89q.worldedit.regions.RegionSelector;
 import com.sk89q.worldedit.regions.selector.CuboidRegionSelector;
 import com.sk89q.worldedit.regions.selector.Polygonal2DRegionSelector;
 import com.sk89q.worldedit.world.World;
-import fr.lapapeterie.worldguard.Platform;
+import fr.lapapeterie.worldguard.compat.Selection.NoSelection;
 import fr.lapapeterie.worldguard.region.Region;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -27,20 +27,22 @@ import java.util.List;
 public final class WorldEditSelection {
     private WorldEditSelection() {}
 
-    public static final class NoSelection extends Exception {
-        public NoSelection(String msg) {
-            super(msg);
-        }
+    /** Conversion joueur / monde vers WorldEdit : propre au loader, installée seulement si WorldEdit est présent. */
+    public interface Adapter {
+        com.sk89q.worldedit.entity.Player player(ServerPlayer p);
+
+        World world(ServerLevel l);
     }
 
+
     private static LocalSession session(ServerPlayer p) {
-        var fp = Platform.get().wePlayer(p);
+        var fp = Selection.adapter.player(p);
         return WorldEdit.getInstance().getSessionManager().get(fp);
     }
 
     /** Applique la sélection WorldEdit du joueur à la région (cuboïde ou polygone). Renvoie une remarque ou null. */
     public static String apply(ServerPlayer p, Region r) throws NoSelection {
-        World w = Platform.get().weWorld((ServerLevel) p.level());
+        World w = Selection.adapter.world((ServerLevel) p.level());
         com.sk89q.worldedit.regions.Region sel;
         try {
             sel = session(p).getSelection(w);
@@ -62,7 +64,7 @@ public final class WorldEditSelection {
 
     /** Charge la région dans la sélection WorldEdit du joueur (contour visible avec WorldEdit CUI). */
     public static void select(ServerPlayer p, Region r) {
-        World w = Platform.get().weWorld((ServerLevel) p.level());
+        World w = Selection.adapter.world((ServerLevel) p.level());
         RegionSelector sel;
         if (r.isPolygon()) {
             List<BlockVector2> pts = new ArrayList<>();
@@ -73,6 +75,6 @@ public final class WorldEditSelection {
         }
         LocalSession s = session(p);
         s.setRegionSelector(w, sel);
-        s.dispatchCUISelection(Platform.get().wePlayer(p));
+        s.dispatchCUISelection(Selection.adapter.player(p));
     }
 }

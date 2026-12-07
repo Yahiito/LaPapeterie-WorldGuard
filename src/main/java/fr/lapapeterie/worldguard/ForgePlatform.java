@@ -1,11 +1,6 @@
 package fr.lapapeterie.worldguard;
 
-import com.sk89q.worldedit.entity.Player;
-import com.sk89q.worldedit.forge.ForgeAdapter;
-import com.sk89q.worldedit.world.World;
 import fr.lapapeterie.worldguard.config.WGConfig;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.fml.ModList;
@@ -65,16 +60,6 @@ final class ForgePlatform implements Platform {
     @Override
     public boolean isFake(Entity e) {
         return e instanceof FakePlayer;
-    }
-
-    @Override
-    public Player wePlayer(ServerPlayer p) {
-        return ForgeAdapter.adaptPlayer(p);
-    }
-
-    @Override
-    public World weWorld(ServerLevel l) {
-        return ForgeAdapter.adapt(l);
     }
 
     @Override

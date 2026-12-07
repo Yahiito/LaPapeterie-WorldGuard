@@ -9,7 +9,7 @@
 ![Fabric](https://img.shields.io/badge/Fabric-0.14.21%2B-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
-![WorldEdit](https://img.shields.io/badge/WorldEdit-7.2.15%2B-8B3A3A)
+![WorldEdit](https://img.shields.io/badge/WorldEdit-optionnel-8B3A3A)
 ![Côté](https://img.shields.io/badge/c%C3%B4t%C3%A9-serveur-555555)
 
 </div>
@@ -33,8 +33,9 @@
 ## ✨ Fonctionnalités
 
 ### 🗺️ Régions comme dans WorldGuard
-- **Sélection avec WorldEdit**, comme avec le plugin : `//wand`, `//pos1`, `//pos2`, `//expand vert`... Les régions peuvent être des **cuboïdes** ou des **polygones** (`//sel poly`).
-- `/rg select` recharge une région dans votre sélection WorldEdit (pour la modifier, la copier, la redéfinir...).
+- **Sélection sans aucun mod** : `/rg pos1` puis `/rg pos2` aux deux coins de la zone.
+- **Compatible WorldEdit** (optionnel) : s'il est installé, la sélection se fait comme avec le plugin : `//wand`, `//pos1`, `//pos2`, `//expand vert`... Les régions peuvent être des **cuboïdes** ou des **polygones** (`//sel poly`).
+- `/rg select` recharge une région dans votre sélection (WorldEdit ou `/rg pos1` / `/rg pos2`) (pour la modifier, la copier, la redéfinir...).
 - `/rg define spawn` crée la région ; vous en êtes **propriétaire**. Sans réglage, **seuls les membres peuvent construire** dedans.
 - **Propriétaires et membres** : des joueurs, ou des **rôles** de [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) (`r:moderateur`).
 - **Priorités** pour les régions imbriquées (un magasin dans une ville...), et une **région globale** `__global__` par dimension.
@@ -61,16 +62,28 @@ Aucun bloc, objet ni paquet réseau ajouté : les joueurs n'ont rien à installe
 ## 📦 Installation
 
 **Forge**
-1. Installer **Minecraft Forge 1.20.1** (47.x) et **[WorldEdit](https://modrinth.com/plugin/worldedit) 7.2.15+** (dépendance obligatoire, sur le serveur).
-2. Placer `lapapeterie_worldguard-1.0.1.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
+1. Installer **Minecraft Forge 1.20.1** (47.x).
+2. Placer `lapapeterie_worldguard-1.1.0.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
 
 **Fabric**
-1. Installer **Fabric Loader 0.14.21+** pour Minecraft 1.20.1, **[Fabric API](https://modrinth.com/mod/fabric-api)** et **[WorldEdit](https://modrinth.com/plugin/worldedit) 7.2.15+** (dépendances obligatoires, sur le serveur).
-2. Placer `lapapeterie_worldguard-fabric-1.0.1.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
+1. Installer **Fabric Loader 0.14.21+** pour Minecraft 1.20.1 et **[Fabric API](https://modrinth.com/mod/fabric-api)** (obligatoire).
+2. Placer `lapapeterie_worldguard-fabric-1.1.0.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
 
-**Dans les deux cas**, optionnel : installer [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) pour gérer les permissions par rôles.
+**Dans les deux cas**, optionnel :
+- [WorldEdit](https://modrinth.com/plugin/worldedit) 7.2.15+ pour sélectionner les zones avec ses outils (`//wand`, polygones...) ;
+- [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) pour gérer les permissions par rôles.
 
 ## 🎮 Prise en main
+
+Sans WorldEdit :
+
+```text
+/rg pos1                         → coin 1, à vos pieds
+/rg pos2                         → coin 2 (coin opposé), à vos pieds
+/rg define ville                 → crée la région « ville »
+```
+
+Avec WorldEdit, puis comme ci-dessus :
 
 ```text
 //wand                           → la baguette WorldEdit (hache en bois)
@@ -175,7 +188,7 @@ Avec **La Papeterie - EssentialsX**, ce sont ses rôles qui décident (`worldgua
 | `worldguard.bypass` | Pouvoir utiliser `/rg bypass` |
 | `worldguard.region.<action>.own` | La même action, **uniquement sur ses propres régions** (ex. : `worldguard.region.flag.own`, `worldguard.region.members.own`) |
 
-Les commandes sans permission sont invisibles pour le joueur. Les commandes `//` de sélection dépendent des permissions de WorldEdit (`worldedit.wand`, `worldedit.selection.*` : opérateurs par défaut).
+Les commandes sans permission sont invisibles pour le joueur. Avec WorldEdit, les commandes `//` de sélection dépendent des permissions de WorldEdit (`worldedit.wand`, `worldedit.selection.*` : opérateurs par défaut).
 
 ## 💬 Commandes et configuration
 
@@ -185,11 +198,12 @@ Alias : `/rg`, `/region`, `/regions`.
 
 | Commande | Description |
 |---|---|
-| `//wand`, `//pos1`, `//sel poly`... | Sélection : ce sont les commandes de **WorldEdit**. |
-| `/rg define <id>` | Crée une région à partir de la sélection WorldEdit (cuboïde ou polygone). |
-| `/rg redefine <id>` | Redimensionne une région avec la sélection WorldEdit. |
+| `/rg pos1` · `/rg pos2` | Sélection sans WorldEdit : un coin à vos pieds. |
+| `//wand`, `//pos1`, `//sel poly`... | Sélection avec **WorldEdit** (si installé). |
+| `/rg define <id>` | Crée une région à partir de la sélection (WorldEdit : cuboïde ou polygone). |
+| `/rg redefine <id>` | Redimensionne une région avec la sélection. |
 | `/rg remove <id>` | Supprime une région (`__global__` : remise à zéro). |
-| `/rg select <id>` | Charge la région dans votre sélection WorldEdit. |
+| `/rg select <id>` | Charge la région dans votre sélection. |
 | `/rg list [page]` · `/rg info [id]` | Liste / détails (sans id : les régions où vous êtes). |
 | `/rg flag <id> <flag> [-g groupe] [valeur]` | Pose ou retire un flag. |
 | `/rg flags` · `/rg mods` | Tous les flags / les mods utilisables dans les règles. |
@@ -215,7 +229,7 @@ Les régions sont dans `<monde>/lapapeterie_worldguard/regions.json` (par dimens
 ## 🔧 Fonctionnement technique
 
 - **Mod serveur uniquement** : aucun objet, bloc ni paquet réseau ; les clients vanilla ou moddés se connectent sans l'installer.
-- **WorldEdit** : la sélection (cuboïde, polygone) est lue dans la session WorldEdit du joueur, et `/rg select` y renvoie une région. Les modifications faites avec WorldEdit (`//set`...) ne sont pas bloquées par les régions, comme avec le plugin : c'est l'outil des administrateurs.
+- **WorldEdit (optionnel)** : sans lui, la sélection vient de `/rg pos1` et `/rg pos2`, et aucune classe WorldEdit n'est chargée. Avec lui, la sélection (cuboïde, polygone) est lue dans la session WorldEdit du joueur, et `/rg select` y renvoie une région. Les modifications faites avec WorldEdit (`//set`...) ne sont pas bloquées par les régions, comme avec le plugin : c'est l'outil des administrateurs.
 - **Un seul code pour Forge et Fabric** : régions, commandes, flags, mixins communs et décisions de protection sont dans `common/`. Chaque loader branche seulement ses événements dessus.
 - **Événements Forge** (ou **Fabric API**) pour tout ce qui en a : casser, poser, clic droit, attaques, explosions, apparitions, montures, objets, chat, commandes... Sous Fabric, ce qui n'a pas d'événement passe par des mixins (explosions, apparitions, montures, objets jetés ou ramassés, perles, chorus, commandes, piétinement, expérience).
 - **Mixins** pour ce qui n'en a pas :
@@ -232,8 +246,8 @@ Les régions sont dans `<monde>/lapapeterie_worldguard/regions.json` (par dimens
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
 ```bash
-./gradlew build             # Forge  → build/libs/lapapeterie_worldguard-1.0.1.jar
-./gradlew -p fabric build   # Fabric → fabric/build/libs/lapapeterie_worldguard-fabric-1.0.1.jar
+./gradlew build             # Forge  → build/libs/lapapeterie_worldguard-1.1.0.jar
+./gradlew -p fabric build   # Fabric → fabric/build/libs/lapapeterie_worldguard-fabric-1.1.0.jar
 ./gradlew runServer   # lancer un serveur de test
 ```
 
@@ -268,7 +282,7 @@ Ce mod est une adaptation pour Forge et Fabric du célèbre plugin **[WorldGuard
 Le principe des régions, des flags, des groupes et des priorités, ainsi que les noms des commandes, viennent de leur travail :
 
 - **[EngineHub](https://enginehub.org) et les [contributeurs de WorldGuard](https://github.com/EngineHub/WorldGuard/graphs/contributors)** (licence GPL-3.0) ;
-- ainsi que **[WorldEdit](https://enginehub.org/worldedit)**, utilisé pour les sélections.
+- ainsi que **[WorldEdit](https://enginehub.org/worldedit)**, utilisé (s'il est installé) pour les sélections.
 
 Merci à eux ! 💛
 

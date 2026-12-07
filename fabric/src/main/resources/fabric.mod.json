@@ -20,7 +20,9 @@
     "fabricloader": ">=0.14.21",
     "minecraft": "1.20.1",
     "java": ">=17",
-    "fabric-api": "*",
+    "fabric-api": "*"
+  },
+  "suggests": {
     "worldedit": ">=7.2"
   }
 }

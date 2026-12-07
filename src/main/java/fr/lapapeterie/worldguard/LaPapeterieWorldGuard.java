@@ -8,6 +8,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -27,6 +28,7 @@ public class LaPapeterieWorldGuard {
 
     public LaPapeterieWorldGuard() {
         Platform.Holder.INSTANCE = new ForgePlatform();
+        if (ModList.get().isLoaded("worldedit")) fr.lapapeterie.worldguard.compat.Selection.adapter = new ForgeWorldEdit();
         try {
             Files.createDirectories(configDir());
         } catch (IOException e) {

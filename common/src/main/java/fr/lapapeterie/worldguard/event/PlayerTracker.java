@@ -36,6 +36,7 @@ public final class PlayerTracker {
 
     public static void logout(UUID id) {
         TRACKS.remove(id);
+        fr.lapapeterie.worldguard.compat.Selection.logout(id);
     }
 
     private static void checkMove(ServerPlayer p) {
