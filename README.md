@@ -63,11 +63,11 @@ Aucun bloc, objet ni paquet réseau ajouté : les joueurs n'ont rien à installe
 
 **Forge**
 1. Installer **Minecraft Forge 1.20.1** (47.x).
-2. Placer `lapapeterie_worldguard-1.1.0.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
+2. Placer `lapapeterie_worldguard-1.1.1.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
 
 **Fabric**
 1. Installer **Fabric Loader 0.14.21+** pour Minecraft 1.20.1 et **[Fabric API](https://modrinth.com/mod/fabric-api)** (obligatoire).
-2. Placer `lapapeterie_worldguard-fabric-1.1.0.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
+2. Placer `lapapeterie_worldguard-fabric-1.1.1.jar` dans le dossier `mods/` **du serveur** (fonctionne aussi en solo).
 
 **Dans les deux cas**, optionnel :
 - [WorldEdit](https://modrinth.com/plugin/worldedit) 7.2.15+ pour sélectionner les zones avec ses outils (`//wand`, polygones...) ;
@@ -246,8 +246,8 @@ Les régions sont dans `<monde>/lapapeterie_worldguard/regions.json` (par dimens
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
 ```bash
-./gradlew build             # Forge  → build/libs/lapapeterie_worldguard-1.1.0.jar
-./gradlew -p fabric build   # Fabric → fabric/build/libs/lapapeterie_worldguard-fabric-1.1.0.jar
+./gradlew build             # Forge  → build/libs/lapapeterie_worldguard-1.1.1.jar
+./gradlew -p fabric build   # Fabric → fabric/build/libs/lapapeterie_worldguard-fabric-1.1.1.jar
 ./gradlew runServer   # lancer un serveur de test
 ```
 

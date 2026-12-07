@@ -15,7 +15,7 @@
   "entrypoints": {
     "main": ["fr.lapapeterie.worldguard.fabric.WorldGuardFabric"]
   },
-  "mixins": ["lapapeterie_worldguard.mixins.json"],
+  "mixins": ["lapapeterie_worldguard.mixins.json", "lapapeterie_worldguard.fabric.mixins.json"],
   "depends": {
     "fabricloader": ">=0.14.21",
     "minecraft": "1.20.1",

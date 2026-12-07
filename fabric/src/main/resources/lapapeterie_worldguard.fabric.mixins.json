@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.lapapeterie.worldguard.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "lapapeterie_worldguard.refmap.json",
+  "mixins": [
+    "BlockMixin",
+    "FarmBlockMixin",
+    "LavaFluidMixin",
+    "ExplosionMixin",
+    "EntityMixin",
+    "ServerLevelMixin",
+    "MobMixin",
+    "ThrownPotionMixin",
+    "ThrownEnderpearlMixin",
+    "ChorusFruitItemMixin",
+    "PlayerMixin",
+    "ItemEntityMixin",
+    "LivingEntityMixin",
+    "CommandsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
